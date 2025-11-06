@@ -1,0 +1,70 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-insert-default-roles-and-admin
+      author: mp
+
+      # --- Проверка, чтобы не вставлять повторно ---
+      preConditions:
+        onFail: MARK_RAN
+        onError: HALT
+        onUpdateSQL: FAIL
+        not:
+          - sqlCheck:
+              expectedResult: "1"
+              sql: "SELECT COUNT(*) FROM users WHERE username = 'admin'"
+
+      changes:
+
+        # --- Добавляем роли USER и ADMIN ---
+        - insert:
+            tableName: roles
+            columns:
+              - column:
+                  name: role
+                  value: "USER"
+
+        - insert:
+            tableName: roles
+            columns:
+              - column:
+                  name: role
+                  value: "ADMIN"
+
+        # --- Добавляем администратора ---
+        - insert:
+            tableName: users
+            columns:
+              - column:
+                  name: username
+                  value: "admin"
+
+              # пароль admin123 (зашифрован BCrypt)
+              - column:
+                  name: password
+                  value: "$2a$10$oU0Ond5hsRDTrjXaYYud0eSQZ7l7YBT891Aozz5VKSchVzY3PM1Ca"
+
+              - column:
+                  name: first_name
+                  value: "System"
+
+              - column:
+                  name: last_name
+                  value: "Administrator"
+
+              - column:
+                  name: middle_name
+                  value: ""
+
+              - column:
+                  name: phone_number
+                  value: "+70000000000"
+
+              - column:
+                  name: birth_date
+                  value: "1990-01-01"
+
+
+              - column:
+                  name: role_id
+                  valueComputed: "(SELECT id FROM roles WHERE role = 'ADMIN')"
+
